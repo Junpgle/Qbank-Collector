@@ -9,7 +9,7 @@ const say=(s,area=statusArea)=>{
 };
 const controls=()=>Collector.select(records,$("dedup").checked);
 async function persist(){await chrome.storage.local.set({[key]:{records,course:$("course").value.trim(),semester:$("semester").value.trim(),dedup:$("dedup").checked}})}
-function render(){const {questions,duplicates}=controls();$("total").textContent=questions.length;$("duplicates").textContent=duplicates.length;$("missing").textContent=Collector.convert(questions).issues.length;$("bankEdit").value=JSON.stringify(records,null,2);for(const id of ["export","contribute","backup","clear","saveBank"])$(id).disabled=!records.length;}
+function render(){const {questions,duplicates}=controls();$("total").textContent=questions.length;$("duplicates").textContent=duplicates.length;$("missing").textContent=Collector.convert(questions).issues.length;$("bankEdit").value=JSON.stringify(records,null,2);for(const id of ["importCustom","export","contribute","backup","clear","saveBank"])$(id).disabled=!records.length;}
 async function run(fn,area="bank"){if(busy)return;busy=true;statusArea=area;try{await fn()}catch(e){say(e.message||String(e))}finally{busy=false}}
 function preview(text,url){batch=Collector.parse(text,url);const selected=Collector.select(batch.questions,$("dedup").checked);const missing=Math.max(0,batch.expected-batch.questions.length);$("preview").hidden=false;$("report").textContent=["原卷标注："+(batch.declared||"未显示")+" 题 · 当前预期："+batch.expected,"识别："+batch.questions.length+" · 重复："+selected.duplicates.length+" · 识别缺口："+missing,"待补答案："+Collector.convert(batch.questions).issues.length,...batch.failed.map(x=>"第 "+x.no+" 题："+x.reason),...selected.duplicates.slice(0,20).map(x=>"重复：第 "+x.no+" 题 ↔ 第 "+x.sameAs+" 题")].join("\n");$("edit").value=JSON.stringify(batch.questions,null,2);$("sample").textContent=batch.questions.slice(0,3).map(q=>q.no+". "+q.question+"\n答案："+JSON.stringify(q.answer)).join("\n\n");$("add").disabled=!batch.questions.length;say(batch.questions.length?"检查预览后加入题库。":"没有识别到题目，请打开自测结果详情或粘贴文本。", "preview");$("preview").scrollIntoView({block:"nearest"});}
 $("capture").onclick=()=>run(async()=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id||!/^https?:/.test(tab.url||""))throw Error("请先打开自测结果网页");const [r]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>document.body?.innerText||""});preview(r?.result||"",tab.url);},"capture");
@@ -24,5 +24,29 @@ $("backup").onclick=()=>run(()=>download({version:1,course:$("course").value,sem
 $("restore").onclick=()=>$("file").click();
 $("file").onchange=()=>run(async()=>{try{const f=$("file").files[0];if(!f)return;const data=JSON.parse(await f.text());if(data.version!==1)throw Error("不支持此备份格式");const qs=Collector.validateBatch(data.records);if(records.length&&!confirm("恢复备份将替换当前题库，是否继续？"))return;records=qs;$("course").value=data.course||"";$("semester").value=data.semester||"";$("dedup").checked=data.dedup!==false;await persist();render();say("备份已恢复。")}finally{$("file").value=""}});
 $("clear").onclick=()=>run(async()=>{if(!confirm("确定清空本地题库？建议先导出完整 JSON。"))return;records=[];await persist();render();say("已清空。")});
-$("contribute").onclick=()=>run(async()=>{const questions=checked(),name=$("course").value.trim();if(!name)throw Error("请填写课程名称");if(questions.length>1500)throw Error("单次投稿最多 1500 题，请拆分");const draft={version:1,name,source:["学习通自测",name,$("semester").value.trim()].filter(Boolean).join(" · "),questions};if(new TextEncoder().encode(JSON.stringify(draft)).length>750000)throw Error("草稿超过 750 KB，请拆分");if(!confirm("将 "+questions.length+" 道题交接至 Qbank 临时投稿草稿？仅限有权分享的资料，不会自动公开。"))return;const granted=await chrome.permissions.request(permission);if(!granted)throw Error("未授权，可改用 JSON 手动上传");say("正在交接草稿…");const r=await chrome.runtime.sendMessage({type:"collector-handoff",draft});if(!r?.ok)throw Error((r?.error||"交接失败")+"；请改用 JSON 导出");say("草稿已交接，请在 Qbank 登录核对并提交。")});
+// Stage the draft independently of the action popup: the permission prompt can dismiss it.
+async function handoff(mode){
+ const questions=checked(),name=$("course").value.trim();
+ if(!name)throw Error("请填写课程名称");
+ if(questions.length>1500)throw Error("单次交接最多 1500 题，请拆分");
+ const draft={version:1,name,source:["学习通自测",name,$("semester").value.trim()].filter(Boolean).join(" · "),questions};
+ if(new TextEncoder().encode(JSON.stringify(draft)).length>750000)throw Error("草稿超过 750 KB，请拆分");
+ const message=mode==="custom"?"将 "+questions.length+" 道题交接至 Qbank 个人自定义题库？在网站确认后保存，不会公开投稿。":"将 "+questions.length+" 道题交接至 Qbank 公开投稿草稿？仅限有权分享的资料，不会自动公开。";
+ if(!confirm(message))return;
+ const id=crypto.randomUUID();
+ say("正在交接题库，首次授权后将自动打开 Qbank…");
+ // Start both calls in the same user-gesture turn. Never await storage or messaging before requesting permission.
+ const staged=chrome.runtime.sendMessage({type:"collector-stage",id,mode,draft}).then(r=>r||{ok:false,error:"后台未响应"},e=>({ok:false,error:e.message}));
+ let granted;
+ try{granted=await chrome.permissions.request(permission)}catch(e){await chrome.runtime.sendMessage({type:"collector-cancel",id}).catch(()=>{});throw e}
+ if(!granted){await chrome.runtime.sendMessage({type:"collector-cancel",id}).catch(()=>{});throw Error("未授权，可改用 JSON 手动导入")}
+ const result=await staged;
+ if(!result.ok)throw Error(result.error||"暂无法交接");
+ // The service worker also observes permission changes, so this message is only a fallback.
+ const done=await chrome.runtime.sendMessage({type:"collector-resume",id});
+ if(!done?.ok)throw Error(done?.error||"交接失败，可改用 JSON 导入");
+ say("授权成功，Qbank 将自动打开。");
+}
+$("importCustom").onclick=()=>run(()=>handoff("custom"));
+$("contribute").onclick=()=>run(()=>handoff("public"));
 (async()=>{try{const saved=(await chrome.storage.local.get(key))[key];if(saved){records=Array.isArray(saved.records)?saved.records:[];$("course").value=saved.course||"";$("semester").value=saved.semester||"";$("dedup").checked=saved.dedup!==false;}render()}catch(e){say("读取本地数据失败："+e.message,"capture")}})();
