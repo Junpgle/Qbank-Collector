@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Qbank Collector 题库采集助手",
+  "version": "1.0.0",
+  "description": "从个人自测结果页整理可见题目，核对、去重并导入 Qbank。",
+  "action": {
+    "default_title": "Qbank Collector",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://qbank.junpgle.me/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  }
+}
