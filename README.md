@@ -1,5 +1,7 @@
 # Qbank Collector · 题库采集助手
 
+[![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft_Edge-商店安装-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/lpbandjcmlkapodkdlblpeihiglkihdi)
+
 Qbank 的独立浏览器扩展，支持学习通和雨课堂已完成个人自测结果的题目整理及导入，不提供刷题、自动答题或考试辅助。
 
 **本扩展是 [Qbank 题库系统](https://github.com/Junpgle/HFUT-QuestionBank) 的配套采集工具**，用于将学习平台中的练习题整理后导入 Qbank。
@@ -9,6 +11,18 @@ Qbank 的独立浏览器扩展，支持学习通和雨课堂已完成个人自�
 - **本项目：** Qbank Collector，负责题目采集、整理与导入；题库学习、管理及其他功能请前往 Qbank。
 
 ## 安装
+
+### Microsoft Edge 扩展商店（推荐）
+
+Qbank Collector 已正式上架 Microsoft Edge 扩展商店。
+
+**[前往 Edge 扩展商店安装 Qbank Collector](https://microsoftedge.microsoft.com/addons/detail/lpbandjcmlkapodkdlblpeihiglkihdi)**
+
+打开商店页面，点击「获取」并确认添加扩展，即可使用，无需开启开发者模式。建议将扩展固定到浏览器工具栏，商店版可通过 Edge 自动获取后续更新。
+
+### 手动安装（Edge / Chrome）
+
+如果使用 Chrome，或需要测试仓库中的开发版本，可按以下步骤手动安装：
 
 1. 在本仓库点击 Code → Download ZIP，解压。
 2. 打开 Edge 的 `edge://extensions/` 或 Chrome 的 `chrome://extensions/`。
@@ -71,6 +85,8 @@ Qbank 的独立浏览器扩展，支持学习通和雨课堂已完成个人自�
 
 扩展弹窗右上角的「打开 Qbank」可直接访问网站首页，无需采集题目或申请站点访问权限。
 
-## 商店上架与审核
+## 商店发布与开发者审核
 
-见 [Edge 上架指南](docs/EDGE-STORE.md)。在弹窗「手动粘贴页面文本」中可分别载入学习通、雨课堂匿名合成题进行测试，无需学习通账号；在备份与题库管理中可清空本地数据及撤回 Qbank 权限。
+Microsoft Edge 扩展商店：[Qbank Collector](https://microsoftedge.microsoft.com/addons/detail/lpbandjcmlkapodkdlblpeihiglkihdi)。
+
+开发者发布流程见 [Edge 上架指南](docs/EDGE-STORE.md)。在弹窗「手动粘贴页面文本」中可分别载入学习通、雨课堂匿名合成题进行测试，无需学习通账号；在备份与题库管理中可清空本地数据及撤回 Qbank 权限。
