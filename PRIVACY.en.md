@@ -4,11 +4,11 @@ Effective and last updated: November 30, 2026. Maintainer: Junpgle, independent 
 
 ## Purpose and data handled
 
-The extension organizes authorized, completed personal self-test results for review, export, or user-initiated handoff to Qbank. It is not affiliated with Microsoft, Chaoxing, or any school. Local features require no account.
+The extension organizes authorized, completed personal self-test results for review, export, or user-initiated handoff to Qbank. It is not affiliated with Microsoft, Chaoxing, Rain Classroom, or any school. Local features require no account.
 
 When you explicitly select Extract Current Page, the extension temporarily reads visible text of the active web page to identify questions, choices, displayed correct answers, explanations and topics. Visible text may incidentally contain personal information. Review and remove it before saving or sharing. The current URL is used locally to derive a hashed source identifier; the original URL and session parameters are not retained or sent to Qbank. Hashing is not a guarantee of anonymity.
 
-Course name, term, question records, deduplication preferences, pasted text and imported backups are processed locally as requested. The extension does not actively access password field values, cookies, browsing-history lists, location, payment details, cameras, microphones or private platform APIs. It does not continuously monitor pages, include tracking SDKs, serve advertising or execute remotely hosted code.
+Course name, term, question records, deduplication preferences, pasted text and imported backups are processed locally as requested. The extension does not actively access password field values, cookies, browsing-history lists, location, payment details, cameras, microphones or platform backend APIs. It does not continuously monitor pages, include tracking SDKs, serve advertising or execute remotely hosted code.
 
 ## Storage and retention
 

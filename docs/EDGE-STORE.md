@@ -1,12 +1,12 @@
 # Microsoft Edge Add-ons 上架材料
 
-适用版本：1.1.2。以下是根据当前实现编写的填写草稿，提交者须核实实际行为、联系方式、市场与数据披露；不保证通过审核。
+适用版本：1.2.0。以下是根据当前实现编写的填写草稿，提交者须核实实际行为、联系方式、市场与数据披露；不保证通过审核。
 
 官方参考：[发布流程](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) · [开发者政策](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies) · [Partner Center](https://partner.microsoft.com/dashboard)。
 
 ## 上传 ZIP
 
-在仓库 Actions → Edge extension package → Run workflow，运行完成后下载名为 edge-extension-1.1.2 的 artifact，解压外层 artifact 得到真正的 Qbank-Collector-1.1.2.zip。上传内部 ZIP（manifest.json 必须位于 ZIP 根目录）。也可运行 `python3 scripts/package_edge.py`，在 dist 取得同名 ZIP。不要上传 GitHub 的整个源码仓库 ZIP。
+在仓库 Actions → Edge extension package → Run workflow，运行完成后下载名为 edge-extension-1.2.0 的 artifact，解压外层 artifact 得到真正的 Qbank-Collector-1.2.0.zip。上传内部 ZIP（manifest.json 必须位于 ZIP 根目录）。也可运行 `python3 scripts/package_edge.py`，在 dist 取得同名 ZIP。不要上传 GitHub 的整个源码仓库 ZIP。
 
 ## 商店资料（简体中文）
 
@@ -23,7 +23,7 @@
 
 ### 详细描述（可复制）
 
-Qbank Collector 是一款专注于个人学习题库整理的浏览器扩展。它可从用户主动打开的、已完成的个人自测结果页面识别已展示的题目与答案，并在本地完成整理、去重和预览。
+Qbank Collector 是一款专注于个人学习题库整理的浏览器扩展。它支持学习通、雨课堂，可从用户主动打开的、已完成的个人自测结果页面识别已展示的题目与答案，并在本地完成整理、去重和预览。
 
 主要功能：
 - 支持单选、多选、判断、填空和简答题的文本识别。
@@ -31,7 +31,7 @@ Qbank Collector 是一款专注于个人学习题库整理的浏览器扩展。�
 - 本地题库备份、恢复与 JSON 导出。
 - 在用户确认及授权后直接交接至 Qbank 自定义题库预览，或另行打开公开投稿草稿。
 
-本扩展不需要账号即可使用本地功能；不自动作答、不获取未开放答案、不绕过平台权限、不自动公开投稿。仅在主动点击提取时读取当前页面可见文本。本扩展非学习通、学校或 Microsoft 官方产品，仅用于有权访问的个人复习资料。用户可以自行修改识别结果、备份和清除本地数据，也可以随时撤回 Qbank 站点权限。图片及复杂公式可能无法完整识别，请核对原始结果。
+本扩展不需要账号即可使用本地功能；不自动作答、不获取未开放答案、不绕过平台权限、不自动公开投稿。仅在主动点击提取时读取当前页面可见文本。本扩展非学习通、雨课堂、学校或 Microsoft 官方产品，仅用于有权访问的个人复习资料。用户可以自行修改识别结果、备份和清除本地数据，也可以随时撤回 Qbank 站点权限。图片及复杂公式可能无法完整识别，请核对原始结果。
 
 ## Privacy 表单
 
