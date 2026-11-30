@@ -128,8 +128,13 @@ const Collector=(function(){
    if(/^(收藏|取消收藏|已收藏|查看解析)$/.test(line))continue;
    if(current.phase==="ignore")continue;
    if(["answers","userAnswers","explain","tags"].includes(current.phase)){current[current.phase].push(line);continue}
-   const choice=["single","multiple","judgment"].includes(types[current.label])&&line.match(/^([A-J])(?:[.．、)）:：]\s*(.*))?$/i);
-   if(choice){current.phase="choices";current.choices.push({key:choice[1].toUpperCase(),value:choice[2]?[choice[2]]:[]});continue}
+   // Only accept the next sequential option label. A line such as
+   // "F.Scott Fitzgerald." is option text, not a new "F" choice.
+   const choice=["single","multiple","judgment"].includes(types[current.label])&&line.match(/^([A-J])(?:[.．、)）:：](.*))?$/i);
+   const expectedChoice=String.fromCharCode(65+current.choices.length);
+   const choiceText=choice?.[2]??"";
+   const validChoice=choice&&choice[1].toUpperCase()===expectedChoice&&(!choiceText||! /^[A-Za-z]/.test(choiceText));
+   if(validChoice){current.phase="choices";current.choices.push({key:choice[1].toUpperCase(),value:choiceText.trim()?[choiceText.trim()]:[]});continue}
    if(current.phase==="choices")current.choices.at(-1).value.push(line);else current.stem.push(line);
   }
   close();

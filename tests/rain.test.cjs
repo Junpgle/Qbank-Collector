@@ -52,3 +52,26 @@ test("重新采集不静默清除人工核对标记，人工确认后允许清�
  const merged=c.combine(first,next);assert.equal(merged.length,1);assert.equal(merged[0].reviewRequired,true);
  const reviewed=c.validateBatch([{...merged[0],reviewRequired:false}]);assert.equal(c.combine(merged,reviewed)[0].reviewRequired,false);
 });
+
+test("雨课堂第33题：F.Scott Fitzgerald 不应被误识别为 F 选项",()=>{
+ const text=[
+  "33.单选题 (1.5分)",
+  "Three of the following authors are Nobel Prize winners. Which one is NOT?",
+  "A","Ernest Hemingway.",
+  "B","Eugene O'Neill.",
+  "C","William Faulkner.",
+  "D","F.Scott Fitzgerald.",
+  "本题得分： 1.5 分",
+  "正确答案： D"
+ ].join("\n");
+ const r=c.parse(text,"https://changjiang-exam.yuketang.cn/result/2261068?isFrom=2");
+ assert.equal(r.failed.length,0);
+ assert.equal(r.questions.length,1);
+ assert.deepEqual(r.questions[0].options,[
+  "Ernest Hemingway.",
+  "Eugene O'Neill.",
+  "William Faulkner.",
+  "F.Scott Fitzgerald."
+ ]);
+ assert.deepEqual(r.questions[0].answer,[3]);
+});
