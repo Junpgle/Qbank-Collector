@@ -29,7 +29,7 @@ const Collector = (function core(){
     if(/^(正确|对|√|✓|true|是)$/.test(v))answer=true;
     if(/^(错误|错|×|✕|false|否)$/.test(v))answer=false;
    }else if(raw){
-    answer=type==="fill"?raw.replace(/(^|\n)[（(]\s*(\d+)\s*[）)]\s*/g,(_,p,n)=>"填空"+n+"：").replace(/^填空1：([^；\n]+)$/,"$1"):raw;
+    answer=type==="fill"?raw.replace(/(^|\n)[（(]\s*(\d+)\s*[）)]\s*/g,(_,p,n)=>(p?"；":"")+"填空"+n+"：").replace(/^填空1：([^；\n]+)$/,"$1"):raw;
    }
    questions.push({no,source,type,question,options:["single","multiple"].includes(type)?options:[],answer,explanation:explain.join("\n"),tags:[...new Set(tags)]});
   };
@@ -58,8 +58,8 @@ const Collector = (function core(){
   return {questions,failed,headers,declared,expected:section||headers>1?Math.max(declared,headers):headers||declared};
  }
  const signature=q=>JSON.stringify([q.type,clean(q.question).replace(/\s+/g," "),q.options,q.answer]);
- const identity=q=>JSON.stringify([q.source,q.no,signature(q)]);
- function combine(existing,batch){const index=new Map(existing.map(q=>[identity(q),q]));for(const q of batch)index.set(identity(q),q);return [...index.values()]}
+ const identity=q=>JSON.stringify([q.source,q.no,q.type,clean(q.question).replace(/\s+/g," "),q.options]);
+ function combine(existing,batch){const index=new Map(existing.map(q=>[identity(q),q]));for(const q of batch){const k=identity(q),old=index.get(k);index.set(k,old?{...q,answer:q.answer??old.answer,explanation:q.explanation||old.explanation,tags:[...new Set([...old.tags,...q.tags])]}:q);}return [...index.values()]}
  function select(records,dedup=true){
   if(!dedup)return {questions:records,duplicates:[]};
   const m=new Map(),duplicates=[];
