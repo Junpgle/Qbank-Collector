@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Qbank Collector 题库采集助手",
-  "version": "1.1.1",
-  "description": "从个人自测结果页整理可见题目，核对、去重并导入 Qbank。",
+  "name": "__MSG_extensionName__",
+  "version": "1.1.2",
+  "description": "__MSG_extensionDescription__",
   "action": {
     "default_title": "Qbank Collector",
     "default_popup": "popup.html",
@@ -29,5 +29,7 @@
     "32": "icons/32.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
-  }
+  },
+  "default_locale": "zh_CN",
+  "homepage_url": "https://github.com/Junpgle/Qbank-Collector"
 }

@@ -24,8 +24,8 @@
       </div>
       <button id="capture" class="primary">提取当前页面</button>
       <p id="status" role="status" aria-live="polite"></p>
-      <p class="hint">请打开个人自测交卷后的题目与答案详情页。</p>
-      <details><summary>手动粘贴页面文本</summary><textarea id="paste" placeholder="粘贴已交卷的自测结果页文本"></textarea><button id="parse">识别文本</button></details>
+      <p class="hint">仅在点击提取时读取当前网页可见文本，在本地解析。请使用已交卷的个人自测结果，避免采集个人信息。</p>
+      <details><summary>手动粘贴页面文本</summary><textarea id="paste" placeholder="粘贴已交卷的自测结果页文本"></textarea><div class="pair"><button id="parse">识别文本</button><button id="sampleText" type="button">载入匿名示例</button></div></details>
     </section>
     <section id="preview" hidden>
       <h2>本次采集</h2><div id="report" class="report"></div><div id="sample"></div>
@@ -45,10 +45,10 @@
       <details><summary>查看 / 编辑已保存题目</summary><textarea id="bankEdit" spellcheck="false"></textarea><button id="saveBank">保存修改</button></details>
       <details><summary>备份与题库管理</summary><div class="management">
         <div class="pair"><button id="backup">导出完整 JSON</button><button id="restore">恢复完整 JSON</button></div>
-        <input id="file" type="file" accept=".json,application/json" hidden><button id="clear" class="danger">清空本地题库</button>
+        <input id="file" type="file" accept=".json,application/json" hidden><button id="clear" class="danger">清空本地题库及设置</button><button id="revoke" type="button">撤回 Qbank 访问权限</button>
       </div></details>
     </section>
-    <footer>本地解析 · 不自动作答 · 不自动投稿</footer>
+    <footer>本地解析 · 不自动作答 · 不自动投稿<br><a class="guide" href="https://github.com/Junpgle/Qbank-Collector/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隐私政策</a> · <a class="guide" href="https://github.com/Junpgle/Qbank-Collector/blob/main/TERMS.md" target="_blank" rel="noopener noreferrer">使用条款</a> · <a class="guide" href="https://github.com/Junpgle/Qbank-Collector/issues" target="_blank" rel="noopener noreferrer">反馈</a></footer>
   </main>
   <script src="src/core.js"></script><script src="src/popup.js"></script>
 </body>

@@ -9,11 +9,12 @@ const say=(s,area=statusArea)=>{
 };
 const controls=()=>Collector.select(records,$("dedup").checked);
 async function persist(){await chrome.storage.local.set({[key]:{records,course:$("course").value.trim(),semester:$("semester").value.trim(),dedup:$("dedup").checked}})}
-function render(){const {questions,duplicates}=controls();$("total").textContent=questions.length;$("duplicates").textContent=duplicates.length;$("missing").textContent=Collector.convert(questions).issues.length;$("bankEdit").value=JSON.stringify(records,null,2);for(const id of ["importCustom","export","contribute","backup","clear","saveBank"])$(id).disabled=!records.length;}
+function render(){const {questions,duplicates}=controls();$("total").textContent=questions.length;$("duplicates").textContent=duplicates.length;$("missing").textContent=Collector.convert(questions).issues.length;$("bankEdit").value=JSON.stringify(records,null,2);for(const id of ["importCustom","export","contribute","backup","saveBank"])$(id).disabled=!records.length;}
 async function run(fn,area="bank"){if(busy)return;busy=true;statusArea=area;try{await fn()}catch(e){say(e.message||String(e))}finally{busy=false}}
 function preview(text,url){batch=Collector.parse(text,url);const selected=Collector.select(batch.questions,$("dedup").checked);const missing=Math.max(0,batch.expected-batch.questions.length);$("preview").hidden=false;$("report").textContent=["原卷标注："+(batch.declared||"未显示")+" 题 · 当前预期："+batch.expected,"识别："+batch.questions.length+" · 重复："+selected.duplicates.length+" · 识别缺口："+missing,"待补答案："+Collector.convert(batch.questions).issues.length,...batch.failed.map(x=>"第 "+x.no+" 题："+x.reason),...selected.duplicates.slice(0,20).map(x=>"重复：第 "+x.no+" 题 ↔ 第 "+x.sameAs+" 题")].join("\n");$("edit").value=JSON.stringify(batch.questions,null,2);$("sample").textContent=batch.questions.slice(0,3).map(q=>q.no+". "+q.question+"\n答案："+JSON.stringify(q.answer)).join("\n\n");$("add").disabled=!batch.questions.length;say(batch.questions.length?"检查预览后加入题库。":"没有识别到题目，请打开自测结果详情或粘贴文本。", "preview");$("preview").scrollIntoView({block:"nearest"});}
 $("capture").onclick=()=>run(async()=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id||!/^https?:/.test(tab.url||""))throw Error("请先打开自测结果网页");const [r]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>document.body?.innerText||""});preview(r?.result||"",tab.url);},"capture");
 $("parse").onclick=()=>run(()=>preview($("paste").value,""),"capture");
+$("sampleText").onclick=()=>{$("paste").value="题量：5\n一. 单选题（共 1 题）\n1. (单选题) 2+2 等于多少？\nA. 3\nB. 4\n正确答案：B\n解析：2 加 2 等于 4。\n二. 多选题（共 1 题）\n2. (多选题) 下列哪些是偶数？\nA. 2\nB. 3\nC. 4\n正确答案：AC\n三. 判断题（共 1 题）\n3. (判断题) 5 是偶数。\n正确答案：错\n四. 填空题（共 1 题）\n4. (填空题) 1+1=____。\n正确答案：2\n五. 简答题（共 1 题）\n5. (简答题) 请写出一条学习建议。\n正确答案：定期复习。";if(!$("course").value.trim())$("course").value="匿名测试题库";say("已载入 5 道合成示例，点击识别文本开始。","capture")};
 $("add").onclick=()=>run(async()=>{if(!$("course").value.trim())throw Error("请填写课程名称");const qs=Collector.validateBatch(JSON.parse($("edit").value));records=Collector.combine(records,qs);await persist();render();$("preview").hidden=true;say("已保存本次 "+qs.length+" 条识别记录。","bank")}, "preview");
 $("saveBank").onclick=()=>run(async()=>{records=Collector.validateBatch(JSON.parse($("bankEdit").value));await persist();render();say("已保存修改。")});
 for(const id of ["course","semester","dedup"])$(id).onchange=()=>run(async()=>{await persist();if(id==="dedup")render()});
@@ -23,7 +24,14 @@ $("export").onclick=()=>run(()=>{const qs=checked();download(qs,"Qbank_"+($("cou
 $("backup").onclick=()=>run(()=>download({version:1,course:$("course").value,semester:$("semester").value,dedup:$("dedup").checked,records},"Qbank-Collector-backup.json"));
 $("restore").onclick=()=>$("file").click();
 $("file").onchange=()=>run(async()=>{try{const f=$("file").files[0];if(!f)return;const data=JSON.parse(await f.text());if(data.version!==1)throw Error("不支持此备份格式");const qs=Collector.validateBatch(data.records);if(records.length&&!confirm("恢复备份将替换当前题库，是否继续？"))return;records=qs;$("course").value=data.course||"";$("semester").value=data.semester||"";$("dedup").checked=data.dedup!==false;await persist();render();say("备份已恢复。")}finally{$("file").value=""}});
-$("clear").onclick=()=>run(async()=>{if(!confirm("确定清空本地题库？建议先导出完整 JSON。"))return;records=[];await persist();render();say("已清空。")});
+$("clear").onclick=()=>run(async()=>{if(!confirm("确定清空本地题库及课程设置？建议先导出完整 JSON。"))return;records=[];batch=null;$("course").value="";$("semester").value="";$("dedup").checked=true;$("paste").value="";$("edit").value="";$("sample").textContent="";$("report").textContent="";$("preview").hidden=true;await chrome.storage.local.remove(key);await chrome.storage.session.remove(["collectorPendingHandoff","collectorLastHandoff"]);render();say("已清空本地题库及设置。")});
+$("revoke").onclick=()=>run(async()=>{
+ if(!confirm("撤回 Qbank 站点权限？已交接或在网站保存的题库不会被删除。"))return;
+ await chrome.storage.session.remove(["collectorPendingHandoff","collectorLastHandoff"]);
+ await chrome.permissions.remove(permission);
+ if(await chrome.permissions.contains(permission))throw Error("仍有站点访问权限，请在 Edge 扩展管理页面核对");
+ say("已撤回 Qbank 访问权限。仍可本地采集、导出 JSON。");
+});
 // Stage the draft independently of the action popup: the permission prompt can dismiss it.
 async function handoff(mode){
  const questions=checked(),name=$("course").value.trim();

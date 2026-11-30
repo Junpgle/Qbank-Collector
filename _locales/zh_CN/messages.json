@@ -1,0 +1,8 @@
+{
+  "extensionName": {
+    "message": "Qbank Collector 题库采集助手"
+  },
+  "extensionDescription": {
+    "message": "从已完成的个人自测结果页整理题目，在本地核对、去重、导出或导入 Qbank。"
+  }
+}
