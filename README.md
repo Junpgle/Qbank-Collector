@@ -1,6 +1,12 @@
 # Qbank Collector · 题库采集助手
 
-Qbank 的独立浏览器扩展，专注于学习通个人自测结果页的题目整理及导入，不提供刷题、自动答题或考试辅助。
+Qbank 的独立浏览器扩展，专注于从学习平台采集个人练习题目并导入 Qbank，不提供刷题、自动答题或考试辅助。
+
+**本扩展是 [Qbank 题库系统](https://github.com/Junpgle/HFUT-QuestionBank) 的配套采集工具**，用于将学习通、雨课堂等平台中的练习题整理后导入 Qbank。
+
+- **Qbank 主仓库：** [Junpgle/HFUT-QuestionBank](https://github.com/Junpgle/HFUT-QuestionBank)
+- **Qbank 在线网站：** [https://qbank.junpgle.me/](https://qbank.junpgle.me/)
+- **本项目：** Qbank Collector，负责题目采集、整理与导入；题库学习、管理及其他功能请前往 Qbank。
 
 ## 安装
 
