@@ -1,0 +1,2 @@
+const {test}=require("node:test");const assert=require("node:assert/strict");const fs=require("node:fs");const path=require("node:path");const c=require("../src/core.js");
+test("审核示例五类题型与答案完整",()=>{const html=fs.readFileSync(path.join(__dirname,"../docs/fixtures/self-test.html"),"utf8");const sample=html.match(/<pre>([\s\S]*?)<\/pre>/)[1];const r=c.parse(sample);assert.equal(r.expected,5);assert.equal(r.questions.length,5);assert.deepEqual(r.questions.map(q=>q.answer),[[1],[0,2],false,"2","定期复习。"]);assert.equal(c.convert(r.questions).issues.length,0);});
