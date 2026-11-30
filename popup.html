@@ -13,23 +13,23 @@
     <a class="guide" href="https://github.com/Junpgle/Qbank-Collector#学习通自测题目提取教程推荐" target="_blank" rel="noreferrer">使用指南 ↗</a>
   </header>
   <main>
-    <section aria-labelledby="captureTitle">
+    <section id="capturePanel" aria-labelledby="captureTitle">
       <div class="section-head"><h2 id="captureTitle">采集题目</h2><label class="check"><input type="checkbox" id="dedup" checked>自动去重</label></div>
       <div class="fields">
         <div class="field"><label for="course">课程名称</label><input id="course" placeholder="例如：计算机网络" maxlength="100"></div>
         <div class="field"><label for="semester">学期 <span class="muted">（选填）</span></label><input id="semester" placeholder="2026 秋" maxlength="80"></div>
       </div>
       <button id="capture" class="primary">提取当前页面</button>
+      <p id="status" role="status" aria-live="polite"></p>
       <p class="hint">请打开个人自测交卷后的题目与答案详情页。</p>
       <details><summary>手动粘贴页面文本</summary><textarea id="paste" placeholder="粘贴已交卷的自测结果页文本"></textarea><button id="parse">识别文本</button></details>
     </section>
-    <p id="status" role="status" aria-live="polite"></p>
     <section id="preview" hidden>
       <h2>本次采集</h2><div id="report" class="report"></div><div id="sample"></div>
       <details><summary>检查 / 编辑题目 JSON</summary><p class="hint">选择题答案为从 0 开始的序号数组；判断题为 true/false；填空和简答为文本。null 表示未识别。</p><textarea id="edit" spellcheck="false"></textarea></details>
       <button id="add" class="primary">加入题库</button>
     </section>
-    <section aria-labelledby="bankTitle">
+    <section id="bankPanel" aria-labelledby="bankTitle">
       <h2 id="bankTitle">本地题库</h2>
       <div class="stats">
         <div><strong id="total">0</strong><small>待导出</small></div>
