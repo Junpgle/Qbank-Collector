@@ -91,4 +91,4 @@ Qbank Collector 已正式上架 Microsoft Edge 扩展商店。
 
 Microsoft Edge 扩展商店：[Qbank Collector](https://microsoftedge.microsoft.com/addons/detail/lpbandjcmlkapodkdlblpeihiglkihdi)。
 
-开发者发布流程见 [Edge 上架指南](docs/EDGE-STORE.md)。在弹窗「手动粘贴页面文本」中可分别载入学习通、雨课堂匿名合成题进行测试，无需学习通账号；在备份与题库管理中可清空本地数据及撤回 Qbank 权限。
+开发者发布流程见 [Edge 上架指南](docs/EDGE-STORE.md)。 已支持 GitHub Actions 自动上传并提交商店审核，配置方法见[自动发布说明](docs/EDGE-STORE.md#自动上传并提交-edge-商店审核)。在弹窗「手动粘贴页面文本」中可分别载入学习通、雨课堂匿名合成题进行测试，无需学习通账号；在备份与题库管理中可清空本地数据及撤回 Qbank 权限。
