@@ -6,6 +6,7 @@ on:
     paths:
       - manifest.json
       - CHANGELOG.md
+      - .github/workflows/publish-edge.yml
   workflow_dispatch:
 
 permissions:
@@ -23,6 +24,7 @@ jobs:
     timeout-minutes: 25
     outputs:
       version: ${{ steps.version.outputs.version }}
+      artifact_ready: ${{ steps.artifact.outputs.artifact-id != '' }}
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -93,6 +95,7 @@ jobs:
         run: node scripts/extract_release_notes.mjs "${{ steps.version.outputs.version }}" dist/release-notes.md
 
       - name: 保存商店上传包与 Release Notes
+        id: artifact
         uses: actions/upload-artifact@v4
         with:
           name: edge-store-${{ steps.version.outputs.version }}
@@ -114,7 +117,7 @@ jobs:
   github-release:
     name: 创建 GitHub Release
     needs: publish
-    if: needs.publish.result == 'success'
+    if: always() && needs.publish.outputs.artifact_ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
