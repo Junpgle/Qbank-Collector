@@ -84,3 +84,55 @@ The private import requires the current Qbank frontend to be deployed. Do not su
 - [ ] 截取真实匿名界面；检查商店图标尺寸。
 - [ ] 运行自动化测试并生成仅包含必要文件的 ZIP。
 - [ ] 在 Partner Center 核对信息后由发布者提交审核。
+
+
+## 自动上传并提交 Edge 商店审核
+
+Qbank Collector 已上架后，可以通过 Microsoft Edge Add-ons Update REST API 自动更新现有商店产品。仓库中的 `.github/workflows/publish-edge.yml` 会在 `main` 分支的 `manifest.json` 发生变更时运行；只有版本号递增才会提交商店。也可以在 GitHub Actions 中手动运行 **Edge Add-ons 自动发布**，用于重试当前版本。
+
+### 1. 在 Partner Center 启用发布 API
+
+1. 登录 [Microsoft Partner Center](https://partner.microsoft.com/dashboard)，使用当前 Edge 扩展发布者账号。
+2. 进入 Microsoft Edge 项目下的 **Publish API**。
+3. 点击 **Enable**，切换到使用 API Key 的新体验（v1.1）。
+4. 点击 **Create API credentials**，等待生成凭据。
+5. 记录 **Client ID** 和新生成的 **API Key**。API Key 可能有有效期，过期或轮换后需要同步更新 GitHub Secret。
+
+官方说明：[Use the REST API to update an extension](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/api/using-addons-api?tabs=v1-1)。
+
+### 2. 获取商店 Product ID
+
+1. 在 Partner Center 进入 **Microsoft Edge → Overview**。
+2. 打开已上架的 Qbank Collector。
+3. 在 Extension identity 中复制 **Product ID**（GUID 格式）。
+
+注意：Product ID 不是 Edge 商店 URL 中的扩展短 ID，也不是扩展 manifest 中的名称。
+
+### 3. 配置 GitHub Actions Secrets
+
+打开本仓库 **Settings → Secrets and variables → Actions → New repository secret**，分别添加：
+
+| Secret 名称 | 内容 |
+| --- | --- |
+| `EDGE_ADDONS_CLIENT_ID` | Partner Center 的 Client ID |
+| `EDGE_ADDONS_API_KEY` | Partner Center 新体验生成的 API Key |
+| `EDGE_ADDONS_PRODUCT_ID` | Qbank Collector 的 Product ID（GUID） |
+
+不要把 API Key、Client ID 等凭据提交到仓库，也不要发在 Issue、PR 或聊天中。可选地，在 **Settings → Secrets and variables → Actions → Variables** 添加 `EDGE_ADDONS_PUBLISH_NOTES`，用作提交审核时的说明；不设置时使用脚本内置的英文说明。
+
+### 4. 以后如何自动发布
+
+1. 修改扩展代码和测试。
+2. 将 `manifest.json` 的版本号递增，例如从 `1.2.2` 改为 `1.2.3`。
+3. 提交并推送到 `main`。
+
+工作流会依次运行回归测试、调用 `scripts/package_edge.py` 生成商店 ZIP、保存 30 天构建产物、调用 Edge Add-ons API 上传包并提交审核。若仅修改 `manifest.json` 其他字段但版本号没变，则跳过商店提交；版本号降低也会直接失败。
+
+若需要重试，可进入 GitHub 仓库的 **Actions → Edge Add-ons 自动发布 → Run workflow**，选择 `main`。手动触发会使用当前 manifest 版本重新提交，因此仅在确认当前版本尚未成功提交或需要重新提交时使用。
+
+### 5. 自动化边界
+
+- 该 API 只支持更新已经存在的 Edge 商店产品；首次创建商店产品、修改商店页面描述/截图等元数据，仍需在 Partner Center 手动操作。
+- 工作流成功表示 Microsoft 已接收更新并创建审核提交，不代表已经通过认证或立即上架。微软仍会执行商店审核，审核完成后才会向用户提供更新。
+- 若同一产品已有审核中的提交，API 可能返回 `InProgressSubmission`。等待当前审核完成后再重试。
+- 若 API 凭据过期、Product ID 错误、ZIP 校验失败或商店认证失败，工作流会失败并在 Actions 日志中显示错误详情；不要在日志中打印或上传密钥。
