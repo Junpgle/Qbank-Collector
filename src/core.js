@@ -122,9 +122,14 @@ const Collector=(function(){
    if(explanation){current.phase="explain";if(explanation[1])current.explain.push(explanation[1]);continue}
    const tag=line.match(/^知识点\s*[:：]\s*(.*)$/);
    if(tag){current.phase="tags";if(tag[1])current.tags.push(tag[1]);continue}
-   // 选项内容本身可能就是“错”“错误”或“正确”，收集选项时不能将其误判为答题反馈。
-   if(current.phase!=="choices"&&(/^(?:回答错误|作答错误|答案错误|回答不正确|答题错误|答错|错误答案|错题)$/i.test(line)||(/^(?:错误|错|×|✕)$/.test(line)&&current.phase!=="answers"))){current.wrong=true;current.phase="ignore";continue}
-   if(current.phase!=="choices"&&/^(?:回答正确|作答正确|答案正确|正确)$/i.test(line)&&current.phase!=="answers"){current.phase="ignore";continue}
+   // 反馈标记不能把解析器永久切换到 ignore；否则后续选项会被整题跳过。
+   // 选项中的“对 / 错 / 正确 / 错误 / √ / ×”必须按普通选项文本保留。
+   const wrongFeedback=/^(?:回答错误|作答错误|答案错误|回答不正确|答题错误|答错|错误答案|错题)$/i;
+   const rightFeedback=/^(?:回答正确|作答正确|答案正确)$/i;
+   if(wrongFeedback.test(line)&&current.phase!=="answers"){current.wrong=true;continue}
+   if(/^(?:错误|错|×|✕)$/.test(line)&&!["choices","answers"].includes(current.phase)){current.wrong=true;continue}
+   if(rightFeedback.test(line)&&current.phase!=="answers")continue;
+   if(/^(?:正确|对|√|✓)$/.test(line)&&!["choices","answers"].includes(current.phase))continue;
    if(/^(?:难易度|得分|分值|教师评语|本题得分|总分)\s*[:：]/.test(line)||/^(AI讲解|答题卡|下一题|上一题|返回|提交)$/.test(line)){current.phase="ignore";continue}
    if(/^(收藏|取消收藏|已收藏|查看解析)$/.test(line))continue;
    if(current.phase==="ignore")continue;
