@@ -134,5 +134,5 @@ Qbank Collector 已上架后，可以通过 Microsoft Edge Add-ons Update REST A
 
 - 该 API 只支持更新已经存在的 Edge 商店产品；首次创建商店产品、修改商店页面描述/截图等元数据，仍需在 Partner Center 手动操作。
 - 工作流成功表示 Microsoft 已接收更新并创建审核提交，不代表已经通过认证或立即上架。微软仍会执行商店审核，审核完成后才会向用户提供更新。
-- 若同一产品已有审核中的提交，API 可能返回 `InProgressSubmission`。等待当前审核完成后再重试。
+- 若同一产品已有审核中的提交，API 会返回 `InProgressSubmission`。可在 Partner Center → 对应扩展 → Extension overview → **Cancel submission** 主动取消当前审核；微软文档说明，取消后旧提交会退出认证队列。随后在 GitHub Actions → **Edge Add-ons 自动发布** → **Run workflow**，选择 `main`，重新上传并提交当前版本。不要使用 Unpublish（下架），它会影响商店现有上架状态。
 - 若 API 凭据过期、Product ID 错误、ZIP 校验失败或商店认证失败，工作流会失败并在 Actions 日志中显示错误详情；不要在日志中打印或上传密钥。
