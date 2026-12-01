@@ -217,6 +217,6 @@ const Collector=(function(){
    return item;
   });
  }
- return {parse,combine,select,convert,validateBatch};
+ return {parse,combine,select,convert,validateBatch,hasReferenceAnswer};
 })();
 if(typeof module!=="undefined")module.exports=Collector;
