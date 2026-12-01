@@ -70,6 +70,8 @@ Qbank Collector 已正式上架 Microsoft Edge 扩展商店。
 
 ## 当前版本说明
 
+完整历史更新日志与各版本安装包见 [GitHub Releases](https://github.com/Junpgle/Qbank-Collector/releases)，版本说明维护在 [CHANGELOG.md](CHANGELOG.md)。
+
 - 版本：1.2.2，适用 Edge / Chrome Manifest V3。
 - 修复“对 / 错 / 正确 / 错误 / √ / ×”等选项文本与答题反馈的冲突，避免反馈标记中断后续选项采集。
 - 增加单字选项、符号选项、答题反馈前后置及判断题对错符号的回归测试。
