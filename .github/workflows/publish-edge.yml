@@ -68,9 +68,9 @@ jobs:
             try {
               const previous = JSON.parse(execFileSync('git', ['show', before + ':manifest.json'], { encoding: 'utf8' })).version;
               if (previous === current) {
-                const changedFiles = execFileSync('git', ['diff', '--name-only', before, process.env.GITHUB_SHA], { encoding: 'utf8' }).split(/\\r?\\n/);
+                const changedFiles = execFileSync('git', ['diff', '--name-only', before, process.env.GITHUB_SHA], { encoding: 'utf8' }).split(/\r?\n/);
                 const forceFile = '.github/force-edge-publish';
-                const forceVersion = readFileSync(forceFile, 'utf8').split(/\\r?\\n/)[0].trim();
+                const forceVersion = readFileSync(forceFile, 'utf8').split(/\r?\n/)[0].trim();
                 const forceRequested = changedFiles.includes(forceFile) && forceVersion === current;
                 if (forceRequested) {
                   console.log('检测到显式重提标记，重新提交当前版本 ' + current + ' 至 Microsoft Edge Add-ons。');
