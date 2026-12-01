@@ -126,9 +126,11 @@ const Collector=(function(){
    // 选项中的“对 / 错 / 正确 / 错误 / √ / ×”必须按普通选项文本保留。
    const wrongFeedback=/^(?:回答错误|作答错误|答案错误|回答不正确|答题错误|答错|错误答案|错题)$/i;
    const rightFeedback=/^(?:回答正确|作答正确|答案正确)$/i;
-   if(wrongFeedback.test(line)&&current.phase!=="answers"){current.wrong=true;continue}
+   // 雨课堂会把“回答错误 / 回答正确”放在标准答案之后；
+   // 这些是整行反馈，不属于答案正文，必须在 answers 阶段同样拦截。
+   if(wrongFeedback.test(line)){current.wrong=true;continue}
    if(/^(?:错误|错|×|✕)$/.test(line)&&!["choices","answers"].includes(current.phase)){current.wrong=true;continue}
-   if(rightFeedback.test(line)&&current.phase!=="answers")continue;
+   if(rightFeedback.test(line))continue;
    if(/^(?:正确|对|√|✓)$/.test(line)&&!["choices","answers"].includes(current.phase))continue;
    if(/^(?:难易度|得分|分值|教师评语|本题得分|总分)\s*[:：]/.test(line)||/^(AI讲解|答题卡|下一题|上一题|返回|提交)$/.test(line)){current.phase="ignore";continue}
    if(/^(收藏|取消收藏|已收藏|查看解析)$/.test(line))continue;
