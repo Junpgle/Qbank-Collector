@@ -126,7 +126,7 @@ Qbank Collector 已上架后，可以通过 Microsoft Edge Add-ons Update REST A
 2. 将 `manifest.json` 的版本号递增，例如从 `1.2.2` 改为 `1.2.3`。
 3. 提交并推送到 `main`。
 
-工作流会依次运行回归测试、调用 `scripts/package_edge.py` 生成商店 ZIP、从 `CHANGELOG.md` 提取当前版本的 Release Notes，并保存构建产物。只要测试、打包和更新日志提取成功，就会自动创建或更新 GitHub Release（标签 `v版本号`），附上同一份更新说明和 ZIP 安装包；Edge Add-ons 上传与审核提交独立执行，微软审核中的旧提交不会阻断 GitHub Release。若微软返回 `InProgressSubmission`，请等待当前商店审核结束后，在 Actions 中手动重跑 **Edge Add-ons 自动发布**，当前版本会重新提交 Edge 审核。仅修改 `CHANGELOG.md` 或工作流而版本号不变时，会补建/更新 GitHub Release，但不会重复提交 Edge 商店。若缺少当前版本的更新日志，工作流会在上传商店前失败；版本号降低也会直接失败。
+工作流会依次运行回归测试、调用 `scripts/package_edge.py` 生成商店 ZIP、从 `CHANGELOG.md` 提取当前版本的 Release Notes，并保存构建产物。只要测试、打包和更新日志提取成功，就会自动创建或更新 GitHub Release（标签 `v版本号`），附上同一份更新说明和 ZIP 安装包；Edge Add-ons 上传与审核提交独立执行，微软审核中的旧提交不会阻断 GitHub Release。若微软返回 `InProgressSubmission`，可先在 Partner Center → 对应扩展 → Extension overview 点击 **Cancel submission** 取消旧审核，再在 Actions 中手动运行 **Edge Add-ons 自动发布**，重新提交当前版本。仅修改 `CHANGELOG.md` 或工作流而版本号不变时，会补建/更新 GitHub Release，但不会重复提交 Edge 商店。若缺少当前版本的更新日志，工作流会在上传商店前失败；版本号降低也会直接失败。
 
 若需要重试，可进入 GitHub 仓库的 **Actions → Edge Add-ons 自动发布 → Run workflow**，选择 `main`。手动触发会使用当前 manifest 版本重新提交，因此仅在确认当前版本尚未成功提交或需要重新提交时使用。
 
