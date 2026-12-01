@@ -62,7 +62,7 @@ jobs:
             try {
               const previous = JSON.parse(execFileSync('git', ['show', `${before}:manifest.json`], { encoding: 'utf8' })).version;
               if (previous === current) {
-                const changedFiles = execFileSync('git', ['diff', '--name-only', before, process.env.GITHUB_SHA], { encoding: 'utf8' }).split('\\n');
+                const changedFiles = execFileSync('git', ['diff', '--name-only', before, process.env.GITHUB_SHA], { encoding: 'utf8' });
                 if (changedFiles.includes('.github/edge-release-retry.txt')) {
                   console.log(`检测到一次性重试标记，重新提交当前版本 ${current}。`);
                 } else {
