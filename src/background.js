@@ -16,18 +16,35 @@ async function deliver(draft,mode){
  validate(draft,mode);
  if(!await chrome.permissions.contains(permission))throw Error("未授权 Qbank");
  const route=routes[mode],target=origin+route.path;
- // Open an ordinary home tab first, avoiding a route that tries to read a not-yet-written draft.
+ // 先打开普通首页，等页面加载后再写入草稿，避免目标路由提前读取空数据。
  const tab=await chrome.tabs.create({url:origin+"/",active:false});
  try{
   const until=Date.now()+20000;let ready=false;
   while(Date.now()<until){const t=await chrome.tabs.get(tab.id);if(t.status==="complete"&&t.url&&new URL(t.url).origin===origin){ready=true;break}await new Promise(r=>setTimeout(r,250));}
   if(!ready)throw Error("Qbank 加载超时");
-  const [result]=await chrome.scripting.executeScript({target:{tabId:tab.id},args:[draft,origin,route.key],func:(data,allowed,key)=>{
-   if(location.origin!==allowed||window!==window.top)throw Error("站点不匹配");
-   sessionStorage.setItem(key,JSON.stringify({...data,receivedAt:Date.now()}));return true;
-  }});
-  if(result?.result!==true)throw Error("草稿未写入");
-  await chrome.tabs.update(tab.id,{url:target});await chrome.tabs.reload(tab.id);await chrome.tabs.update(tab.id,{active:true});return {ok:true};
+  const [result]=await chrome.scripting.executeScript({
+   target:{tabId:tab.id},
+   world:"MAIN",
+   args:[draft,origin,route.key,crypto.randomUUID()],
+   func:(data,allowed,key,handoffId)=>{
+    if(location.origin!==allowed||window!==window.top)throw Error("站点不匹配");
+    const payload=JSON.stringify({...data,receivedAt:Date.now(),handoffId});
+    // localStorage 跨标签页共享，供移动端浏览器/PWA 的目标页面兜底读取。
+    try{
+     localStorage.setItem(key,payload);
+     if(localStorage.getItem(key)!==payload)throw Error("写入校验失败");
+    }catch{
+     throw Error("无法在 Qbank 保存交接数据，请允许浏览器使用网站存储后重试");
+    }
+    // 同标签页仍保留 sessionStorage，兼容旧版站点和桌面浏览器。
+    try{sessionStorage.setItem(key,payload)}catch{}
+    return {persistent:true};
+   }
+  });
+  if(result?.result?.persistent!==true)throw Error("Qbank 交接数据未能持久保存");
+  // Hash 路由变更会触发应用自身导航，无需再 reload，避免移动端二次加载时丢失页面状态。
+  await chrome.tabs.update(tab.id,{url:target,active:true});
+  return {ok:true};
  }catch(e){try{await chrome.tabs.remove(tab.id)}catch{}throw e;}
 }
 async function resume(id){
