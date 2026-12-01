@@ -41,7 +41,7 @@ jobs:
           import { execFileSync } from 'node:child_process';
 
           const current = JSON.parse(readFileSync('manifest.json', 'utf8')).version;
-          if (!/^\\d+(?:\\.\\d+){0,3}$/.test(current)) {
+          if (!/^\d+(?:\.\d+){0,3}$/.test(current)) {
             throw new Error(`manifest.json 版本号格式无效：${current}`);
           }
 
@@ -72,7 +72,7 @@ jobs:
             }
           }
 
-          appendFileSync(process.env.GITHUB_OUTPUT, `version=${current}\\npublish=${shouldPublish}\\n`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${current}\npublish=${shouldPublish}\n`);
           console.log(`当前扩展版本：${current}；提交商店：${shouldPublish}`);
           NODE
 
