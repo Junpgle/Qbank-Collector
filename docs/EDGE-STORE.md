@@ -118,7 +118,7 @@ Qbank Collector 已上架后，可以通过 Microsoft Edge Add-ons Update REST A
 | `EDGE_ADDONS_API_KEY` | Partner Center 新体验生成的 API Key |
 | `EDGE_ADDONS_PRODUCT_ID` | Qbank Collector 的 Product ID（GUID） |
 
-不要把 API Key、Client ID 等凭据提交到仓库，也不要发在 Issue、PR 或聊天中。可选地，在 **Settings → Secrets and variables → Actions → Variables** 添加 `EDGE_ADDONS_PUBLISH_NOTES`，用作提交审核时的说明；不设置时使用脚本内置的英文说明。
+不要把 API Key、Client ID 等凭据提交到仓库，也不要发在 Issue、PR 或聊天中。可选地，在 **Settings → Secrets and variables → Actions → Variables** 添加 `EDGE_ADDONS_PUBLISH_NOTES`，它仅用于 Microsoft 审核人员看到的认证备注，不是 GitHub Release 的用户可见更新日志。用户可见更新日志统一维护在仓库根目录 `CHANGELOG.md`。
 
 ### 4. 以后如何自动发布
 
@@ -126,7 +126,7 @@ Qbank Collector 已上架后，可以通过 Microsoft Edge Add-ons Update REST A
 2. 将 `manifest.json` 的版本号递增，例如从 `1.2.2` 改为 `1.2.3`。
 3. 提交并推送到 `main`。
 
-工作流会依次运行回归测试、调用 `scripts/package_edge.py` 生成商店 ZIP、保存 30 天构建产物、调用 Edge Add-ons API 上传包并提交审核。若仅修改 `manifest.json` 其他字段但版本号没变，则跳过商店提交；版本号降低也会直接失败。
+工作流会依次运行回归测试、调用 `scripts/package_edge.py` 生成商店 ZIP、从 `CHANGELOG.md` 提取当前版本的 Release Notes、调用 Edge Add-ons API 上传包并提交审核；Edge 提交成功后，自动创建或更新 GitHub Release（标签 `v版本号`），并附上同一份更新说明和 ZIP 安装包。仅修改 `CHANGELOG.md` 而版本号不变时，会补建/更新 GitHub Release，但不会重复提交 Edge 商店。若缺少当前版本的更新日志，工作流会在上传商店前失败；版本号降低也会直接失败。
 
 若需要重试，可进入 GitHub 仓库的 **Actions → Edge Add-ons 自动发布 → Run workflow**，选择 `main`。手动触发会使用当前 manifest 版本重新提交，因此仅在确认当前版本尚未成功提交或需要重新提交时使用。
 
