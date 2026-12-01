@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - manifest.json
-      - .github/edge-release-retry.txt
   workflow_dispatch:
 
 permissions:
@@ -62,13 +61,8 @@ jobs:
             try {
               const previous = JSON.parse(execFileSync('git', ['show', `${before}:manifest.json`], { encoding: 'utf8' })).version;
               if (previous === current) {
-                const changedFiles = execFileSync('git', ['diff', '--name-only', before, process.env.GITHUB_SHA], { encoding: 'utf8' });
-                if (changedFiles.includes('.github/edge-release-retry.txt')) {
-                  console.log(`检测到一次性重试标记，重新提交当前版本 ${current}。`);
-                } else {
-                  shouldPublish = false;
-                  console.log(`版本仍为 ${current}，本次只修改了 manifest 其他字段，不提交商店。`);
-                }
+                shouldPublish = false;
+                console.log(`版本仍为 ${current}，本次只修改了 manifest 其他字段，不提交商店。`);
               } else if (compare(current, previous) <= 0) {
                 throw new Error(`新版本 ${current} 必须高于上一版本 ${previous}。`);
               }
