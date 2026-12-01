@@ -5,10 +5,11 @@ on:
     branches: [main]
     paths:
       - manifest.json
+      - CHANGELOG.md
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: edge-addons-publish
@@ -16,9 +17,12 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    name: 测试、打包并提交 Edge 审核
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -42,7 +46,7 @@ jobs:
 
           const current = JSON.parse(readFileSync('manifest.json', 'utf8')).version;
           if (!/^\d+(?:\.\d+){0,3}$/.test(current)) {
-            throw new Error(`manifest.json 版本号格式无效：${current}`);
+            throw new Error('manifest.json 版本号格式无效：' + current);
           }
 
           const compare = (a, b) => {
@@ -59,12 +63,12 @@ jobs:
           const before = process.env.EVENT_BEFORE || '';
           if (process.env.EVENT_NAME === 'push' && before && !/^0+$/.test(before)) {
             try {
-              const previous = JSON.parse(execFileSync('git', ['show', `${before}:manifest.json`], { encoding: 'utf8' })).version;
+              const previous = JSON.parse(execFileSync('git', ['show', before + ':manifest.json'], { encoding: 'utf8' })).version;
               if (previous === current) {
                 shouldPublish = false;
-                console.log(`版本仍为 ${current}，本次只修改了 manifest 其他字段，不提交商店。`);
+                console.log('版本仍为 ' + current + '，本次只更新 Release Notes，不重复提交 Edge 商店。');
               } else if (compare(current, previous) <= 0) {
-                throw new Error(`新版本 ${current} 必须高于上一版本 ${previous}。`);
+                throw new Error('新版本 ' + current + ' 必须高于上一版本 ' + previous + '。');
               }
             } catch (error) {
               if (String(error).includes('必须高于上一版本')) throw error;
@@ -72,36 +76,79 @@ jobs:
             }
           }
 
-          appendFileSync(process.env.GITHUB_OUTPUT, `version=${current}\npublish=${shouldPublish}\n`);
-          console.log(`当前扩展版本：${current}；提交商店：${shouldPublish}`);
+          appendFileSync(process.env.GITHUB_OUTPUT, 'version=' + current + '\npublish=' + shouldPublish + '\n');
+          console.log('当前扩展版本：' + current + '；提交 Edge 商店：' + shouldPublish);
           NODE
 
       - name: 检查商店发布脚本语法
-        if: steps.version.outputs.publish == 'true'
         run: node --check scripts/publish_edge.mjs
 
       - name: 运行解析器回归测试
-        if: steps.version.outputs.publish == 'true'
         run: node --test tests/*.test.cjs
 
       - name: 打包 Edge 扩展
-        if: steps.version.outputs.publish == 'true'
         run: python3 scripts/package_edge.py
 
-      - name: 保存商店上传包
-        if: steps.version.outputs.publish == 'true'
+      - name: 提取本版本 Release Notes
+        run: node scripts/extract_release_notes.mjs "${{ steps.version.outputs.version }}" dist/release-notes.md
+
+      - name: 保存商店上传包与 Release Notes
         uses: actions/upload-artifact@v4
         with:
           name: edge-store-${{ steps.version.outputs.version }}
-          path: dist/Qbank-Collector-${{ steps.version.outputs.version }}.zip
+          path: |
+            dist/Qbank-Collector-${{ steps.version.outputs.version }}.zip
+            dist/release-notes.md
           if-no-files-found: error
           retention-days: 30
 
       - name: 上传并提交 Microsoft Edge 商店审核
-        if: steps.version.outputs.publish == 'true'
+        if: ${{ steps.version.outputs.publish == 'true' }}
         env:
           EDGE_ADDONS_CLIENT_ID: ${{ secrets.EDGE_ADDONS_CLIENT_ID }}
           EDGE_ADDONS_API_KEY: ${{ secrets.EDGE_ADDONS_API_KEY }}
           EDGE_ADDONS_PRODUCT_ID: ${{ secrets.EDGE_ADDONS_PRODUCT_ID }}
           EDGE_ADDONS_PUBLISH_NOTES: ${{ vars.EDGE_ADDONS_PUBLISH_NOTES }}
         run: node scripts/publish_edge.mjs "dist/Qbank-Collector-${{ steps.version.outputs.version }}.zip"
+
+  github-release:
+    name: 创建 GitHub Release
+    needs: publish
+    if: needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 下载商店包与 Release Notes
+        uses: actions/download-artifact@v4
+        with:
+          name: edge-store-${{ needs.publish.outputs.version }}
+          path: dist
+
+      - name: 创建或更新 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          zip="dist/Qbank-Collector-$VERSION.zip"
+          notes="dist/release-notes.md"
+
+          test -s "$zip"
+          test -s "$notes"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag 已存在，更新说明并确保安装包附件完整。"
+            gh release edit "$tag" --title "Qbank Collector $VERSION" --notes-file "$notes"
+            gh release upload "$tag" "$zip" --clobber
+            release_id="$(gh release view "$tag" --json databaseId --jq .databaseId)"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false >/dev/null
+          else
+            gh release create "$tag" "$zip" \
+              --title "Qbank Collector $VERSION" \
+              --notes-file "$notes" \
+              --target "$GITHUB_SHA"
+          fi
+
+          gh release view "$tag"
