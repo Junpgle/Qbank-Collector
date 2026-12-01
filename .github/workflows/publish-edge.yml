@@ -119,6 +119,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
       - name: 下载商店包与 Release Notes
         uses: actions/download-artifact@v4
         with:
