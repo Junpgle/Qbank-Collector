@@ -179,19 +179,34 @@ const Collector=(function(){
   }
   return {questions:[...map.values()],duplicates};
  }
- function convert(records){
-  const questions=[],issues=[];
+ const missingAnswerMarker="（原平台未提供标准答案）";
+ function hasReferenceAnswer(answer){
+  if(typeof answer!=="string")return false;
+  const value=clean(answer).replace(/[（）()]/g,"");
+  return !!value&&!/^(?:点击查看解析|暂无答案|暂无标准答案|原平台未提供标准答案)$/i.test(value);
+ }
+ function convert(records,{allowMissingAnswers=false}={}){
+  const questions=[],issues=[],missingAnswers=[];
   for(const q of records){
    const {type,question,options,answer}=q;let ok=typeof question==="string"&&!!question.trim();
+   let normalizedAnswer=answer,missingAnswer=false;
    if(q.reviewRequired===true){issues.push({no:q.no,reason:"填空题作答与标准答案不一致或页面标记答错，请人工核对"});continue}
    if(type==="single"||type==="multiple")ok&&=Array.isArray(options)&&options.length>1&&options.every(x=>typeof x==="string"&&x.trim())&&Array.isArray(answer)&&answer.length>0&&answer.every(x=>Number.isInteger(x)&&x>=0&&x<options.length)&&new Set(answer).size===answer.length&&(type!=="single"||answer.length===1);
    else if(type==="judgment")ok&&=typeof answer==="boolean";
-   else if(type==="fill"||type==="big")ok&&=typeof answer==="string"&&!!answer.trim();
-   else ok=false;
-   if(!ok){issues.push({no:q.no,reason:"题干、选项或答案不完整"});continue}
-   questions.push({type,question,options:["single","multiple"].includes(type)?options:[],answer,explanation:clean(q.explanation),category:clean(q.tags?.[0])||"全部题目"});
+   else if(type==="fill"||type==="big"){
+    const hasAnswer=hasReferenceAnswer(answer);
+    if(!hasAnswer&&allowMissingAnswers){
+     normalizedAnswer=missingAnswerMarker;missingAnswer=true;missingAnswers.push({no:q.no,type});
+    }else ok&&=hasAnswer;
+   }else ok=false;
+   if(!ok){
+    const reason=(type==="fill"||type==="big")&&!hasReferenceAnswer(answer)?"缺少参考答案":"题干、选项或答案不完整";
+    issues.push({no:q.no,reason});continue;
+   }
+   const explanation=missingAnswer?[clean(q.explanation),"原平台未提供标准答案，请自行补充后再用于背诵。"].filter(Boolean).join("\n"):clean(q.explanation);
+   questions.push({type,question,options:["single","multiple"].includes(type)?options:[],answer:normalizedAnswer,explanation,category:clean(q.tags?.[0])||"全部题目"});
   }
-  return {questions,issues};
+  return {questions,issues,missingAnswers};
  }
  function validateBatch(items){
   if(!Array.isArray(items)||!items.length)throw Error("没有可加入的题目");

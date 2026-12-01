@@ -82,3 +82,13 @@ details > .hint { margin-top: 6px; }
 .management { display: grid; gap: 7px; margin-top: 8px; }
 footer { text-align: center; padding: 2px 0; }
 #sample { max-height: 115px; overflow: auto; font-size: 12px; background: var(--canvas); border-radius: 7px; padding: 8px; }
+
+#pending, #bankPending { min-width: 0; }
+.pending-list { display: grid; gap: 8px; margin-top: 8px; }
+.pending-item { min-width: 0; display: grid; gap: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); }
+.pending-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pending-heading strong { font-size: 12px; }
+.pending-state { white-space: nowrap; color: var(--muted); }
+.pending-item p { margin: 2px 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.pending-item label { font-size: 11px; color: var(--muted); }
+textarea.pending-answer { height: 72px; min-height: 54px; margin: 0; resize: vertical; }

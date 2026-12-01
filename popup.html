@@ -28,7 +28,7 @@
       <details><summary>手动粘贴页面文本</summary><textarea id="paste" placeholder="粘贴已交卷的学习通 / 雨课堂结果回顾页文本"></textarea><div class="pair"><button id="parse">识别文本</button><button id="sampleText" type="button">载入学习通示例</button></div><button id="sampleRainText" type="button">载入雨课堂示例</button></details>
     </section>
     <section id="preview" hidden>
-      <h2>本次采集</h2><div id="report" class="report"></div><div id="sample"></div>
+      <h2>本次采集</h2><div id="report" class="report"></div><div id="pending"></div><div id="sample"></div>
       <details><summary>检查 / 编辑题目 JSON</summary><p class="hint">选择题答案为从 0 开始的序号数组；判断题为 true/false；填空和简答为文本。null 表示未识别。reviewRequired: true 表示需要人工核对，确认无误后再改为 false；未核对题目不会导出或交接。</p><textarea id="edit" spellcheck="false"></textarea></details>
       <button id="add" class="primary">加入题库</button>
     </section>
@@ -42,7 +42,7 @@
       <button id="importCustom" class="primary">导入自定义题库</button>
       <div class="pair"><button id="export">导出 Qbank JSON</button><button id="contribute">公开投稿至 Qbank</button></div>
       <p class="hint">自定义题库仅供个人学习，公开投稿需要另行确认授权。</p>
-      <details><summary>查看 / 编辑已保存题目</summary><textarea id="bankEdit" spellcheck="false"></textarea><button id="saveBank">保存修改</button></details>
+      <details><summary>查看 / 编辑已保存题目</summary><div id="bankPending"></div><textarea id="bankEdit" spellcheck="false"></textarea><button id="saveBank">保存修改</button></details>
       <details><summary>备份与题库管理</summary><div class="management">
         <div class="pair"><button id="backup">导出完整 JSON</button><button id="restore">恢复完整 JSON</button></div>
         <input id="file" type="file" accept=".json,application/json" hidden><button id="clear" class="danger">清空本地题库及设置</button><button id="revoke" type="button">撤回 Qbank 访问权限</button>
