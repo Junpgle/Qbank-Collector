@@ -76,6 +76,10 @@ jobs:
           console.log(`当前扩展版本：${current}；提交商店：${shouldPublish}`);
           NODE
 
+      - name: 检查商店发布脚本语法
+        if: steps.version.outputs.publish == 'true'
+        run: node --check scripts/publish_edge.mjs
+
       - name: 运行解析器回归测试
         if: steps.version.outputs.publish == 'true'
         run: node --test tests/*.test.cjs
