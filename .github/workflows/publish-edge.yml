@@ -1,0 +1,103 @@
+name: Edge Add-ons 自动发布
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-addons-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 检查版本号是否递增
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_BEFORE: ${{ github.event.before }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const current = JSON.parse(readFileSync('manifest.json', 'utf8')).version;
+          if (!/^\\d+(?:\\.\\d+){0,3}$/.test(current)) {
+            throw new Error(`manifest.json 版本号格式无效：${current}`);
+          }
+
+          const compare = (a, b) => {
+            const aa = a.split('.').map(Number);
+            const bb = b.split('.').map(Number);
+            for (let i = 0; i < 4; i++) {
+              const diff = (aa[i] || 0) - (bb[i] || 0);
+              if (diff !== 0) return diff;
+            }
+            return 0;
+          };
+
+          let shouldPublish = true;
+          const before = process.env.EVENT_BEFORE || '';
+          if (process.env.EVENT_NAME === 'push' && before && !/^0+$/.test(before)) {
+            try {
+              const previous = JSON.parse(execFileSync('git', ['show', `${before}:manifest.json`], { encoding: 'utf8' })).version;
+              if (previous === current) {
+                shouldPublish = false;
+                console.log(`版本仍为 ${current}，本次只修改了 manifest 其他字段，不提交商店。`);
+              } else if (compare(current, previous) <= 0) {
+                throw new Error(`新版本 ${current} 必须高于上一版本 ${previous}。`);
+              }
+            } catch (error) {
+              if (String(error).includes('必须高于上一版本')) throw error;
+              console.log('无法读取推送前的 manifest，按首次发布流程继续。');
+            }
+          }
+
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${current}\\npublish=${shouldPublish}\\n`);
+          console.log(`当前扩展版本：${current}；提交商店：${shouldPublish}`);
+          NODE
+
+      - name: 运行解析器回归测试
+        if: steps.version.outputs.publish == 'true'
+        run: node --test tests/*.test.cjs
+
+      - name: 打包 Edge 扩展
+        if: steps.version.outputs.publish == 'true'
+        run: python3 scripts/package_edge.py
+
+      - name: 保存商店上传包
+        if: steps.version.outputs.publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-store-${{ steps.version.outputs.version }}
+          path: dist/Qbank-Collector-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 上传并提交 Microsoft Edge 商店审核
+        if: steps.version.outputs.publish == 'true'
+        env:
+          EDGE_ADDONS_CLIENT_ID: ${{ secrets.EDGE_ADDONS_CLIENT_ID }}
+          EDGE_ADDONS_API_KEY: ${{ secrets.EDGE_ADDONS_API_KEY }}
+          EDGE_ADDONS_PRODUCT_ID: ${{ secrets.EDGE_ADDONS_PRODUCT_ID }}
+          EDGE_ADDONS_PUBLISH_NOTES: ${{ vars.EDGE_ADDONS_PUBLISH_NOTES }}
+        run: node scripts/publish_edge.mjs "dist/Qbank-Collector-${{ steps.version.outputs.version }}.zip"
