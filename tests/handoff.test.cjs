@@ -9,7 +9,7 @@ async function scenario(order){
   permissions:{contains:async()=>granted,onAdded:{addListener:f=>onAdded=f}},
   storage:{session:{get:async keys=>typeof keys==="string"?{[keys]:store[keys]}:Object.fromEntries(keys.map(k=>[k,store[k]])),set:async values=>Object.assign(store,values),remove:async k=>{delete store[k]}}},
   tabs:{create:async()=>{opened++;return{id:1}},get:async()=>({status:"complete",url:origin+"/"}),update:async(id,x)=>{if(x.url)routes.push(x.url)},reload:async()=>{reloads++},remove:async()=>{}},
-  scripting:{executeScript:async({args,world,func})=>{keys.push(args[2]);worlds.push(world);assert.match(func.toString(),/localStorage\\.setItem/);assert.match(func.toString(),/sessionStorage\\.setItem/);return[{result:{persistent:true}}]}},
+  scripting:{executeScript:async({args,world,func})=>{keys.push(args[2]);worlds.push(world);assert.match(func.toString(),/localStorage\.setItem/);assert.match(func.toString(),/sessionStorage\.setItem/);return[{result:{persistent:true}}]}},
   runtime:{id:"test",getURL:p=>"chrome-extension://test/"+p,onMessage:{addListener:f=>receive=f}}
  };
  const worker=new Function("chrome",code+"\nreturn {serial};")(chrome);
