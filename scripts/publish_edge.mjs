@@ -64,6 +64,12 @@ async function waitForOperation(path, label) {
       return data;
     }
     if (status === 'Failed') {
+      if (data.errorCode === 'InProgressSubmission') {
+        throw new Error(
+          'Microsoft Partner Center 中已有审核中的提交。请进入该扩展的 Extension overview，点击 Cancel submission 取消旧审核；确认取消后，在 GitHub Actions → Edge Add-ons 自动发布 → Run workflow，选择 main 重新提交当前版本。' +
+          ` Microsoft 返回：${data.message || 'InProgressSubmission'}`,
+        );
+      }
       throw new Error(`${label}失败：${data.message || 'Microsoft Edge Add-ons API 返回 Failed'}；错误码：${data.errorCode || '无'}；详情：${JSON.stringify(data.errors || [])}`);
     }
     if (status !== 'InProgress') {
