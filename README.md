@@ -72,7 +72,8 @@ Qbank Collector 已正式上架 Microsoft Edge 扩展商店。
 
 完整历史更新日志与各版本安装包见 [GitHub Releases](https://github.com/Junpgle/Qbank-Collector/releases)，版本说明维护在 [CHANGELOG.md](CHANGELOG.md)。
 
-- 版本：1.2.5，适用 Edge / Chrome Manifest V3。
+- 版本：1.2.6，适用 Edge / Chrome Manifest V3。
+- 公开投稿与自定义题库交接支持最多 2000 道题、5 MB，与 Qbank 投稿限制保持一致。
 - 修复“对 / 错 / 正确 / 错误 / √ / ×”等选项文本与答题反馈的冲突，避免反馈标记中断后续选项采集。
 - 增加单字选项、符号选项、答题反馈前后置及判断题对错符号的回归测试。
 - 「检查 / 编辑题目 JSON」支持补全答案，选择题使用从 0 开始的选项索引数组（例如 B 为 [1]），判断题使用 true 或 false，填空和简答使用字符串。
