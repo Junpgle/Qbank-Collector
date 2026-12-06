@@ -10,7 +10,7 @@ let queue=Promise.resolve();
 function serial(fn){const task=queue.then(fn,fn);queue=task.catch(()=>{});return task;}
 const validId=id=>typeof id==="string"&&/^[a-f0-9-]{36}$/i.test(id);
 function validate(draft,mode){
- if(!Object.hasOwn(routes,mode)||draft?.version!==1||typeof draft.name!=="string"||!draft.name.trim()||draft.name.length>100||typeof draft.source!=="string"||draft.source.length>500||!Array.isArray(draft.questions)||!draft.questions.length||draft.questions.length>1500||new TextEncoder().encode(JSON.stringify(draft)).length>750000)throw Error("无效草稿");
+ if(!Object.hasOwn(routes,mode)||draft?.version!==1||typeof draft.name!=="string"||!draft.name.trim()||draft.name.length>100||typeof draft.source!=="string"||draft.source.length>500||!Array.isArray(draft.questions)||!draft.questions.length||draft.questions.length>2000||new TextEncoder().encode(JSON.stringify(draft)).length>5000000)throw Error("无效草稿");
 }
 async function deliver(draft,mode){
  validate(draft,mode);
